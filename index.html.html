@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Be My Valentine 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:'Segoe UI',sans-serif;
+  background:radial-gradient(circle at top,#0b1d3a,#020111 70%);
+  color:#fff;
+}
+
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden}
+
+.star{
+  position:absolute;
+  width:2px;height:2px;
+  background:white;border-radius:50%;
+  opacity:.8;animation:twinkle 3s infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+
+@keyframes shoot{
+  from{transform:translate(0,0) rotate(-45deg);opacity:1}
+  to{transform:translate(-600px,600px) rotate(-45deg);opacity:0}
+}
+
+.moon{
+  position:absolute;top:8%;right:12%;
+  width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fff,#fdd,#d9d9d9 60%);
+  box-shadow:0 0 80px rgba(255,200,255,.8),0 0 180px rgba(255,150,200,.4);
+  transition:box-shadow .3s;
+}
+
+.cloud{
+  position:absolute;
+  width:420px;height:180px;
+  background:rgba(255,255,255,.08);
+  filter:blur(55px);
+  border-radius:50%;
+  animation:float 120s linear infinite;
+  box-shadow:0 0 120px rgba(255,200,255,.35);
+}
+@keyframes float{from{transform:translateX(-400px)}to{transform:translateX(140vw)}}
+
+.card{
+  position:relative;z-index:5;
+  max-width:420px;margin:auto;
+  top:50%;transform:translateY(-50%);
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(12px);
+  border-radius:24px;padding:24px;text-align:center;
+}
+
+input{
+  width:100%;padding:10px;border-radius:12px;border:none;margin-top:12px;
+}
+
+button{
+  margin-top:16px;padding:12px 20px;
+  border-radius:999px;border:none;font-size:16px;cursor:pointer;
+}
+
+#yesBtn{background:#ff5fa2;color:#fff;transition:transform .3s}
+#noBtn{background:rgba(255,255,255,.15);color:#fff;position:relative}
+
+@keyframes fall{from{transform:translateY(-120px)}to{transform:translateY(120vh)}}
+.petal{position:fixed;top:-120px;font-size:32px;animation:fall linear forwards;pointer-events:none;z-index:4}
+.heartSpark{position:fixed;top:-50px;font-size:24px;animation:fall linear forwards;pointer-events:none;z-index:5;opacity:0.9}
+
+.ember{
+  position:fixed;bottom:0;
+  font-size:10px;color:#ffb3b3;
+  pointer-events:none;z-index:6;
+  animation:emberRise 2s linear forwards;
+}
+@keyframes emberRise{from{transform:translateY(0);opacity:1}to{transform:translateY(-120px);opacity:0}}
+
+#final{
+  font-size:22px;
+  line-height:1.5;
+}
+</style>
+</head>
+<body>
+
+<!-- Audio -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5d0c6b9a9d.mp3?filename=romantic-background-112199.mp3" type="audio/mpeg" />
+</audio>
+<audio id="heartbeat" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_8b2f1e5d2f.mp3?filename=heartbeat-110957.mp3" type="audio/mpeg" />
+</audio>
+
+<div class="sky" id="sky">
+  <div class="moon"></div>
+  <div class="cloud" style="top:15%"></div>
+  <div class="cloud" style="top:40%"></div>
+  <div class="cloud" style="top:65%"></div>
+</div>
+
+<div class="card" id="card">
+  <h2 id="question">When did you first realize you loved me?</h2>
+  <input id="answer" placeholder="Type your answer here…" />
+  <button id="nextBtn" type="button">Next 💫</button>
+  <div id="valentineBtns" style="display:none">
+    <button id="yesBtn" type="button">YES 💖</button>
+    <button id="noBtn" type="button">NO 😈</button>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+
+// ===== SAFE ELEMENT GET =====
+const bgMusic=document.getElementById('bgMusic');
+const heartbeat=document.getElementById('heartbeat');
+const sky=document.getElementById('sky');
+const q=document.getElementById('question');
+const a=document.getElementById('answer');
+const nextBtn=document.getElementById('nextBtn');
+const yesBtn=document.getElementById('yesBtn');
+const noBtn=document.getElementById('noBtn');
+const valentineBtns=document.getElementById('valentineBtns');
+const card=document.getElementById('card');
+
+if(!q || !a || !nextBtn || !yesBtn || !noBtn){
+  console.error('Required elements missing');
+  return;
+}
+
+// ===== MUSIC START (browser policy safe) =====
+document.body.addEventListener('click',function startMusic(){
+  bgMusic.volume=0.4;
+  bgMusic.play().catch(()=>{});
+  document.body.removeEventListener('click', startMusic);
+});
+
+// ===== STARS =====
+for(let i=0;i<120;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.top=Math.random()*100+'%';
+  s.style.left=Math.random()*100+'%';
+  sky.appendChild(s);
+}
+
+// ===== SHOOTING STARS =====
+setInterval(function(){
+  const st=document.createElement('div');
+  st.style.position='absolute';
+  st.style.top=Math.random()*30+'%';
+  st.style.left=Math.random()*80+'%';
+  st.style.width='140px';
+  st.style.height='2px';
+  st.style.background='linear-gradient(90deg,white,transparent)';
+  st.style.transform='rotate(-45deg)';
+  st.style.animation='shoot 1.3s linear forwards';
+  sky.appendChild(st);
+  setTimeout(()=>st.remove(),1400);
+},3500);
+
+// ===== QUESTIONS =====
+const questions=[
+"When did you first realize you loved me?",
+"What moment with me do you replay the most?",
+"What makes you feel safest with me?",
+"How have I changed your life?",
+"What does forever with me mean to you?",
+"What was your first impression of me?",
+"What’s your favorite early memory of us?",
+"What small thing I do that you secretly love?"
+];
+
+let index=0;
+
+// prevent Enter key from accidentally restarting flow
+a.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    nextBtn.click();
+  }
+});
+
+nextBtn.onclick=function(){
+  index++;
+  a.value='';
+
+  if(index < questions.length){
+    q.textContent=questions[index];
+  }else{
+    q.textContent='Will you be my Valentine? 💘';
+    a.style.display='none';
+    nextBtn.style.display='none';
+    valentineBtns.style.display='block';
+  }
+};
+
+// ===== NO BUTTON RUN =====
+let scale=1;
+noBtn.addEventListener('mouseenter',function(){
+  const x=Math.random()*120-60;
+  const y=Math.random()*40-20;
+  noBtn.style.transform=`translate(${x}px,${y}px)`;
+  scale+=0.12;
+  yesBtn.style.transform=`scale(${scale})`;
+});
+
+// ===== YES CLICK =====
+yesBtn.onclick=function(){
+  heartbeat.currentTime=0;
+  heartbeat.volume=0.8;
+  heartbeat.play().catch(()=>{});
+
+  card.innerHTML="<h2 id='final' style='opacity:0;transition:opacity 1.5s ease;'></h2>";
+
+  const finalEl=document.getElementById('final');
+
+  setTimeout(()=>{finalEl.style.opacity=1;},50);
+
+  setTimeout(function(){
+    typeText("You are my wife, my forever Valentine, my once-in-a-lifetime love. And if I had a thousand hearts, I would give them all to you, again and again. Happy Valentine’s Day, my love. You are, and will always be, my greatest blessing. ❤️");
+  },300);
+
+  petals();
+  heartSparks();
+};
+
+// ===== TYPE EFFECT =====
+function typeText(text){
+  const el=document.getElementById('final');
+  const moon=document.querySelector('.moon');
+  if(!el) return;
+
+  let i=0;
+  const t=setInterval(function(){
+    el.textContent += text.charAt(i);
+    spawnEmber();
+
+    if(moon){
+      moon.style.boxShadow=`0 0 ${60+i*2}px rgba(255,255,255,.7),0 0 ${120+i*3}px rgba(255,150,255,.5)`;
+    }
+
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },80);
+}
+
+// ===== EMBERS =====
+function spawnEmber(){
+  const e=document.createElement('div');
+  e.className='ember';
+  e.textContent='✨';
+  e.style.left=(window.innerWidth/2 + (Math.random()*120-60))+'px';
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),2000);
+}
+
+// ===== PETALS =====
+function petals(){
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.textContent='🌸';
+    p.style.left=Math.random()*100+'vw';
+    p.style.fontSize=(26+Math.random()*24)+'px';
+    p.style.animationDuration=(3+Math.random()*3)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),9000);
+  }
+}
+
+// ===== HEART SPARKLES =====
+function heartSparks(){
+  for(let i=0;i<40;i++){
+    const h=document.createElement('div');
+    h.className='heartSpark';
+    h.textContent='💖';
+    h.style.left=Math.random()*100+'vw';
+    h.style.fontSize=(22+Math.random()*30)+'px';
+    h.style.animationDuration=(2+Math.random()*2)+'s';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+  }
+}
+
+});
+</script>
+</body>
+</html>
